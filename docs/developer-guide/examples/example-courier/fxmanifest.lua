@@ -8,6 +8,9 @@ version '1.0.0'
 
 dependency 'fusion-core'
 
-shared_script '@fusion-core/lib/init.lua'
+shared_scripts {
+    '@fusion-core/lib/init.lua',
+    '@fusion-core/shared/fusion-prompts.lua',   -- one prompt at a time (FusionPrompt)
+}
 server_script 'server.lua'
 client_script 'client.lua'

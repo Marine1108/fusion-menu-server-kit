@@ -21,7 +21,7 @@ police = {
 ```
 
 * Grade keys are **strings** (`'0'`, `'1'`…), like QBCore.
-* `isboss` grades get the boss menu (hire, fire, promote, society money).
+* `isboss` grades get the boss menu (hire, fire, promote, society money). `bankAuth` always follows `isboss`: a value of its own is not saved.
 * `payment` is paid every paycheck (see [chapter 4](04-economy.md)).
 
 Gangs have `label`, `color` and `grades` (with `name` and `isboss`, no `payment`).
@@ -58,8 +58,10 @@ if pd.job.type == 'leo' and pd.job.onduty then … end
 | Do this | Server call |
 |---|---|
 | Set a job | `exports['fusion-core']:SetJob(src, 'police', 1)` or `Player.Functions.SetJob('police', 1)` → `false` if the job or grade doesn't exist |
-| Set a gang | `Player.Functions.SetGang('ballas', 0)` |
+| Set a gang | `Player.Functions.SetGang('ballas', 0)` → `false` if the gang or grade doesn't exist |
 | Duty on/off | `Player.Functions.SetJobDuty(true)` |
+
+Job and gang names are lowercased. A job change is written to F10 › Logs (`jobs`).
 
 | Event | Side | Arguments |
 |---|---|---|
@@ -101,7 +103,7 @@ Every job and gang has a shared account, stored in `management_funds` like qb-ma
 | Server call | Returns |
 |---|---|
 | `exports['fusion-core']:GetSocietyMoney(name)` | balance |
-| `exports['fusion-core']:AddSocietyMoney(name, amount)` | `true` (`false` for amounts of 0 or less) |
+| `exports['fusion-core']:AddSocietyMoney(name, amount)` | `true` (`false` for amounts of 0 or less). Creates the account if it's missing |
 | `exports['fusion-core']:RemoveSocietyMoney(name, amount)` | `true`, or `false` if the account doesn't have enough |
 
 Amounts are whole dollars (decimals are dropped).

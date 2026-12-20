@@ -41,6 +41,7 @@ QBCore callbacks (`QBCore.Functions.CreateCallback` / `TriggerCallback`, and cli
 | `fusion:inventory:server:purchased` | `src, itemName, amount, cost, shopLabel` |
 | `fusion:vehicles:server:ownerChanged` | `plate` |
 | `fusion:weather:alertIssued` | `kind, label, alertText` (severe weather started) |
+| `fusion:doorlock:changed` | `doorId, locked`: a door's own lock changed ([chapter 10](10-modules-and-world.md#door-locks-fusion-doorlock)) |
 | QBCore | `QBCore:Server:PlayerLoaded` (player object), `QBCore:Server:OnPlayerUnload` (`src`), `QBCore:Server:OnJobUpdate`, `OnGangUpdate`, `SetDuty`, `OnMoneyChange`, `QBCore:Server:UpdateObject` |
 
 ### Client
@@ -48,17 +49,21 @@ QBCore callbacks (`QBCore.Functions.CreateCallback` / `TriggerCallback`, and cli
 | Event | Arguments |
 |---|---|
 | `fusion:client:ready` | — the UI and settings are ready |
-| `fusion:client:playerLoaded` | `PlayerData, isNew` |
-| `fusion:client:spawned` | `isNew, home` (`home` = the housing id when they chose to spawn at home, else `nil`) |
+| `fusion:client:playerLoaded` | `PlayerData, isNew` (character picked, before the spawn) |
+| `fusion:client:spawned` | `isNew, home` (in the world; `home` = the housing unit id when they chose to spawn at home, else `nil`) |
 | `fusion:client:privacyChanged` | `hidden, videoMode`: streamer / video mode changed (see chapter 8) |
 | `fusion:client:playerDataUpdated` | `PlayerData` |
 | `fusion:client:playerUnloaded` | — |
 | `fusion:client:moneyChanged` | `account, amount, 'add'/'remove', newBalance` |
-| `fusion:client:inventoryUpdated` | — |
+| `fusion:client:inventoryUpdated` | `items` (the new items table) |
 | `fusion:client:permissionsUpdated` | — |
 | `fusion:client:registryUpdated` | `kind, name, data` |
 | `fusion:settings:changed` | `module, key, value` |
-| QBCore | `QBCore:Client:OnPlayerLoaded`, `OnPlayerUnload`, `OnJobUpdate`, `OnGangUpdate`, `SetDuty`, `OnMoneyChange`, `QBCore:Player:SetPlayerData`, `QBCore:Client:UpdateObject`, `QBCore:Client:EnteringVehicle` / `EnteredVehicle` / `LeftVehicle` |
+| `fusion:client:densityChanged` | — the owner changed traffic or pedestrian density |
+| `fusion:vehicles:client:spawned` | `vehicle, model`: the player spawned a vehicle with Fusion's vehicle menu |
+| `seatbelt:client:ToggleSeatbelt` | `belted` |
+| `fusion:appearance:client:saved` / `changed` | `skin` / — |
+| QBCore | `QBCore:Client:OnPlayerLoaded` (at the spawn, no arguments), `OnPlayerUnload`, `OnJobUpdate`, `OnGangUpdate`, `SetDuty`, `OnMoneyChange`, `QBCore:Player:SetPlayerData`, `QBCore:Client:UpdateObject`, `QBCore:Client:EnteringVehicle` / `EnteredVehicle` / `LeftVehicle` |
 
 ### Events you can trigger
 
@@ -68,6 +73,11 @@ QBCore callbacks (`QBCore.Functions.CreateCallback` / `TriggerCallback`, and cli
 | `inventory:client:ItemBox` | client | `itemDefinition, 'add'/'remove'/'use', amount` | Item pop-up |
 | `QBCore:Notify` | client | `message, type, duration` | Notification |
 | `hospital:client:Revive` | client | — | Revives the player (QBCore event, handled by the hospital module) |
+| `fusion-hud:hide` | client | `on, reason` | Hides or shows the HUD ([chapter 8](08-ui.md#hiding-the-hud)) |
+| `fusion:anticheat:allowModel` | server (`TriggerEvent`) | `src, model` | Lets that player's client spawn one blacklisted model for 20 seconds |
+| `fusion:vehicles:server:giveKey` | server (`TriggerEvent`) | `src, plate` | Gives the player keys to a plate |
+| `fusion:vehicles:server:ownerChanged` | server (`TriggerEvent`) | `plate` | Tell Fusion a vehicle changed owner (after your own SQL) |
+| `fusion:hospital:server:revive` | server (`TriggerEvent`) | `src` | Revives a player |
 
 Fusion's other events (`fusion:*:client:*`, `fusion:internal:*`, `fusion:cb:*`…) are internal and protected; don't trigger them.
 
@@ -82,11 +92,23 @@ Fusion's other events (`fusion:*:client:*`, `fusion:internal:*`, `fusion:cb:*`�
 | `LocalPlayer.state.proximity` | voice range `{ index, distance, mode }` |
 | `Entity(vehicle).state.fuel` | fuel 0–100 (read it; set it with the fuel exports) |
 | `Entity(vehicle).state.fusionLocked` | doors locked |
+| `Entity(vehicle).state.fusionSpawnedBy`, `.fusionModel` | citizen ID of whoever spawned it with Fusion's vehicle menu; its model name |
+| `Player(src).state.voiceBucket` | the player's voice routing bucket |
+| `Player(src).state.fusionNoSavePosition` | `true` while the position isn't saved (inside a home) |
+| `LocalPlayer.state.isLoggedIn` | client copy of the logged-in flag |
 | `GlobalState.fusionWeather` | `{ weather = 'CLEAR', blackout, snow, enabled }` |
 | `GlobalState.fusionClock` | `{ hour, minute, base, scale, frozen }`: the in-game time at real time `base` (`os.time()`) and how fast it runs. On the client just use `GetClockHours()` / `GetClockMinutes()` |
 | `GlobalState.fusionWeatherEvent` | the active severe weather event, or `nil` |
+| `GlobalState.fusionBuild` | `{ label, channel, version, build }` of the running Fusion Menu |
+| `GlobalState.fusionVinewood` | the Vinewood sign's text and colors |
+| `GlobalState.fusionVoice` | `true` while Fusion Voice is active |
+| `GlobalState.fusionDoors`, `.fusionDoorsReleased`, `.fusionDoorsHeld` | door states ([chapter 10](10-modules-and-world.md#door-locks-fusion-doorlock)) |
+
+Read a `GlobalState` key once and keep it up to date with `AddStateBagChangeHandler(key, 'global', function(_, _, value) … end)`, using the handler's `value`. Every read of `GlobalState.x` unpacks the whole value, so never read it every frame.
 
 Read state bags, don't write Fusion's: changing them directly skips Fusion's checks.
+
+Two state bags are yours to set. `LocalPlayer.state:set('disableRadio', 1, false)` keeps the player off the radio (pma-voice's key; `0` or `nil` lets them back on). And `LocalPlayer.state:set('blind', true, false)` while your script has the player seeing nothing (a hood, a blindfold, a shut trunk), and `nil` again after. Fusion Menu then draws nothing over the dark, such as staff overhead names. Fusion Kidnapping sets it.
 
 ## Logs (server)
 
@@ -108,7 +130,7 @@ local stats = kv.Get('stats:' .. citizenid, { routes = 0 })   -- second argument
 kv.Set('stats:' .. citizenid, nil)                     -- delete
 ```
 
-Values are stored as JSON. Owner names can be up to 100 characters and keys up to 64. Calls go to the database, so cache what you read often. For large or queryable data, create your own table.
+`Get` and `Set` wait for the database, so call them from a thread. Values are stored as JSON. Owner names can be up to 100 characters and keys up to 64. Calls go to the database, so cache what you read often. For large or queryable data, create your own table.
 
 ## Answering another script's exports
 
@@ -119,4 +141,4 @@ If your script replaces a well-known resource, you can answer calls made to it w
 Fusion.ProvideExport('legacy-thing', 'GetLevel', function(src) return 3 end)
 ```
 
-Fusion uses this to answer `qb-target`, `qb-inventory`, `pma-voice`, `LegacyFuel` and others.
+Fusion uses this to answer `qb-target`, `qb-inventory`, `pma-voice`, `LegacyFuel` and others. If the real resource is installed and running, it answers its own exports and your function stays out of the way.

@@ -15,6 +15,7 @@ A small, complete Fusion Menu integration to copy from. Couriers start a route a
 | A menu and a main-menu (M) entry | `client.lua`, `Fusion.Menu.*` | [8](../../08-ui.md) |
 | Third eye at the depot (qb-target API) | `client.lua`, `AddCircleZone` | [8](../../08-ui.md) |
 | Progress bar, notifications, an `[E]` prompt using the player's key binding | `client.lua` | [8](../../08-ui.md) |
+| The prompt takes its turn with other scripts' prompts (`FusionPrompt.Offer`) | `client.lua`, `fxmanifest.lua` | [14](../../14-prompts-and-vehicle-storage.md) |
 | Clean-up on character switch and resource stop | both files | [13](../../13-best-practices.md) |
 
 ## Try it

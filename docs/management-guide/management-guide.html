@@ -335,7 +335,7 @@ nav.toc a::after { content: target-counter(attr(href), page); margin-left: auto;
           <li><code>/setjob &lt;id&gt; &lt;job&gt; &lt;grade&gt;</code> sets anyone's job; <code>/setgang</code> their gang.</li>
           <li><b>PIT rules</b> belong to each department: its command staff set them in <b>M › Emergency › Department PIT Rules</b> (allowed, seconds before PIT, top speed). Admins can set every department in Settings › Emergency Vehicles.</li>
           <li><b>Jail:</b> police and staff use <code>/jail &lt;id&gt; &lt;minutes&gt; &lt;charges&gt;</code> or M › Jail; <code>/unjail</code> releases early.</li>
-          <li><b>Door locks:</b> M › Door Locks, look at a door and add it; then choose its jobs, key item and auto-lock in F10 › Settings › Door Locks. Near a door you may use, <kbd>E</kbd> locks or unlocks it.</li>
+          <li><b>Door locks:</b> in F10 › Settings › Door Locks › Buildings, name each building and pick the jobs allowed in it. Then type <code>/dooradd</code> (or use M › Door Locks), aim at the door until it's outlined green and press <kbd>E</kbd>. A form opens: the door's name, single or double door, its building (or a new one), restricted, how it unlocks and a key item. For a new building, a door of its own or a restricted door, add each job that may open it with its lowest grade, as many as you need (<code>/doorcell</code> starts a restricted door, <code>/dooradd2</code> a double door). For a gate or garage door, set <i>Opens from</i> in the form (or <code>/doorrange 10</code> at the door) so it opens as an allowed driver pulls up. People with those jobs walk up and the door unlocks for them; restricted doors (cells, armory) open the same way, only for the jobs set on that door. Set a door to <i>Press the key</i> to have it unlocked by hand with <kbd>E</kbd> instead. <i>Bring in doors from your old door lock script</i> brings in doors from ox_doorlock, qb-doorlock, esx_doorlock or nui_doorlock.</li>
         </ul>
       </section>
 
@@ -358,6 +358,7 @@ nav.toc a::after { content: target-counter(attr(href), page); margin-left: auto;
           <li><b>Restarting a resource</b> on the Server tab lasts until the next restart. Use the switches in Settings for permanent changes.</li>
           <li><b>Script Configs</b> (owner): change other scripts' settings, start them with the server (the green / red button), choose which scripts one must start after (<b>Start after…</b>), and update free scripts from GitHub. Every change is backed up.</li>
           <li><b>Vehicle packs:</b> F10 › Sirens &amp; Carcols fixes clashing sirens and liveries; the Handling tab tunes addon cars.</li>
+          <li><b>Vehicle storage:</b> F10 › Settings › Vehicle storage sets where each vehicle keeps the add-ons' gear (CEW magazines, bean bag rounds, rope rescue gear, rescue tools, the saw and fan, drone gear). Stand at the trunk or compartment, look at the vehicle and press <b>Add place here</b>, then pick the gear kept there. Walking up to it shows one "Open trunk" or "Open compartment" menu with that gear.</li>
         </ul>
       </section>
 
@@ -386,6 +387,7 @@ nav.toc a::after { content: target-counter(attr(href), page); margin-left: auto;
           <thead><tr><th>Command</th><th>What it does</th></tr></thead>
           <tbody>
             <tr><td><code>/admin</code>, <code>/reports</code>, <code>/noclip</code></td><td>Panel, reports, noclip</td></tr>
+            <tr><td><code>/names</code>, <code>/playerblips</code></td><td>Hide or show overhead names, or player blips, on your own screen only (also <b>M › Misc Settings › Overhead Names</b>)</td></tr>
             <tr><td><code>/kick</code>, <code>/warn</code>, <code>/ban &lt;id&gt; &lt;hours&gt; &lt;reason&gt;</code></td><td>Moderation (0 hours = permanent)</td></tr>
             <tr><td><code>/revive</code>, <code>/heal</code>, <code>/goto</code>, <code>/bring</code>, <code>/freeze</code>, <code>/kill</code></td><td>Player actions on a player's id (<code>/revive</code> and <code>/heal</code> alone do yourself)</td></tr>
             <tr><td><code>/givemoney &lt;id&gt; &lt;account&gt; &lt;amount&gt;</code>, <code>/setmoney</code>, <code>/giveitem &lt;id&gt; &lt;item&gt; &lt;amount&gt;</code></td><td>Money and items</td></tr>

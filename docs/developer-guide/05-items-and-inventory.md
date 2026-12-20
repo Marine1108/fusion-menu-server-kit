@@ -13,7 +13,7 @@ water_bottle = {
     image = 'water_bottle.png', -- file in fusion-inventory/html/images, or a web link
     unique = false,             -- true: never stacks (each has its own info)
     useable = true,
-    shouldClose = true,         -- close the inventory when used
+    shouldClose = true,         -- close the inventory when used (default true)
     description = 'For all the thirsty out there',
     category = 'food',          -- picks the fallback picture and the admin filter
     price = 5,                  -- default store price
@@ -40,7 +40,7 @@ CreateThread(function()
 end)
 ```
 
-`exports['qb-core']:AddItem(name, data)` (QBCore style) works too and is saved the same way.
+Item names are saved lowercase. `exports['qb-core']:AddItem(name, data)` (QBCore style) works too and is saved the same way.
 
 ### Item pictures
 
@@ -66,15 +66,19 @@ Pictures are in `resources/[fusion]/fusion-inventory/html/images/`, matched by t
 | `Fusion.AddItem(src, name, amount, info, slot)` | `true`, or `false` (unknown item, no space, too heavy) |
 | `Fusion.RemoveItem(src, name, amount, slot)` | `true`, or `false` (not enough) |
 | `Fusion.HasItem(src, items, amount)` | `items` is a name, a list of names (all needed) or `{ name = amount, … }` |
+| `exports['fusion-core']:AddItem(src, name, amount, info, slot, reason)` / `RemoveItem(src, name, amount, slot, reason)` | as above; `reason` is added to the item line in F10 › Logs |
 | `exports['fusion-core']:GetPlayerItems(src)` | the items table |
+| `exports['fusion-core']:SetPlayerItems(src, items)` | replaces the whole inventory (`false` without a character) |
 | `Player.Functions.GetItemByName(name)` / `GetItemsByName(name)` / `GetItemBySlot(slot)` | item(s) |
 | `Player.Functions.SetItemInfo(slot, info)` | updates one item's metadata |
 | `Player.Functions.GetTotalWeight()` | grams |
 | `exports['fusion-core']:GetInventoryLimits()` | `maxSlots, maxWeight` (owner settings, default 41 and 120000) |
 
+Every item added or removed is written to F10 › Logs (`items`). `AddItem` tells the player "Your inventory is full" / "too heavy" itself when it fails.
+
 Client: `exports['fusion-core']:HasItem(items, amount)`.
 
-When the inventory changes: `fusion:server:inventoryUpdated` (server, `src`) and `fusion:client:inventoryUpdated` (client).
+When the inventory changes: `fusion:server:inventoryUpdated` (server, `src`) and `fusion:client:inventoryUpdated` (client, the new `items` table).
 
 Show the "item added/removed" pop-up like QBCore: `TriggerClientEvent('inventory:client:ItemBox', src, Fusion.GetItem(name), 'add', amount)` (`'remove'` / `'use'`).
 
@@ -87,7 +91,7 @@ exports['fusion-core']:CreateUseableItem('courier_scanner', function(src, item)
 end)
 ```
 
-The QBCore way, `QBCore.Functions.CreateUseableItem(name, cb)`, is identical. The item must have `useable = true` to show the Use option. `exports['fusion-inventory']:UseItem(src, item)` uses an item for a player from code.
+The QBCore way, `QBCore.Functions.CreateUseableItem(name, cb)`, is identical. `exports['fusion-core']:GetUsableItem(name)` returns `true` when a callback is registered. The item must have `useable = true` to show the Use option. `exports['fusion-inventory']:UseItem(src, item)` uses an item for a player from code. It also takes qb-inventory's order, `UseItem(itemName, src, item)`, and `item` can be a slot table or an item name (the player's first stack of it). It returns `true` when the item was used.
 
 ## Consumables (no code needed)
 
@@ -110,9 +114,9 @@ A registered usable-item callback takes priority over `effects`.
 | `OpenStash(src, id, label, slots, maxWeight)` | Opens a saved stash. `id` is yours to choose: `'myscript_locker_' .. citizenid` makes a personal one, `'myscript_evidence'` a shared one |
 | `OpenShop(src, id, label, products, account)` | Opens a store. `products = { { name = 'water_bottle', price = 5, amount = 50, info = {} }, … }`, `account` defaults to `cash` (falls back to bank) |
 | `GetContainer(id)` | Snapshot of an open or loaded container (`items`, `slots`, `weight`, …) |
-| `UseItem(src, item)` | Uses an item as if the player clicked it |
+| `UseItem(src, item)` | Uses an item as if the player clicked it (also `UseItem(itemName, src, item)`); returns `true` when used |
 
-Client (`fusion-inventory`): `OpenInventory()` (own inventory), `CloseInventory()`, `IsOpen()`.
+Client (`fusion-inventory`): `OpenInventory()` (own inventory), `CloseInventory()`, `IsOpen()` (also `IsInventoryOpen()`), `HasItem(items, amount)`, `CurrentWeapon()` (`{ slot, name }` of the weapon item in hand, or `nil`).
 
 Purchases fire `fusion:inventory:server:purchased` (server: `src, itemName, amount, cost, shopLabel`).
 

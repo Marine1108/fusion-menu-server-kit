@@ -184,7 +184,7 @@ nav.toc a::after { content: target-counter(attr(href), page); margin-left: auto;
     <div class="quick">
       <span><kbd>M</kbd> menu</span>
       <span><kbd>I</kbd> inventory</span>
-      <span><kbd>F1</kbd> phone</span>
+      <span><kbd>↑</kbd> phone</span>
       <span><kbd>E</kbd> interact</span>
       <span><kbd>B</kbd> seatbelt</span>
       <span><code>/calladmin</code> help</span>
@@ -233,12 +233,12 @@ nav.toc a::after { content: target-counter(attr(href), page); margin-left: auto;
           <div class="key-row"><div class="k"><kbd>I</kbd></div><div>Inventory</div></div>
           <div class="key-row"><div class="k"><kbd>1</kbd>–<kbd>5</kbd></div><div>Use hotbar slot 1 to 5</div></div>
           <div class="key-row"><div class="k"><kbd>E</kbd></div><div>Interact: stores, garages, ATMs, pumps, doors, check-in</div></div>
-          <div class="key-row"><div class="k"><kbd>G</kbd></div><div>Second option: boss menu, buy a jerry can</div></div>
-          <div class="key-row"><div class="k"><kbd>X</kbd></div><div>Cancel what you're doing</div></div>
+          <div class="key-row"><div class="k"><kbd>Q</kbd></div><div>Second option: boss menu, buy a jerry can</div></div>
+          <div class="key-row"><div class="k"><kbd>Backspace</kbd></div><div>Cancel what you're doing</div></div>
           <div class="key-row"><div class="k"><kbd>L</kbd></div><div>Lock or unlock your vehicle</div></div>
           <div class="key-row"><div class="k"><kbd>B</kbd></div><div>Seatbelt</div></div>
           <div class="key-row"><div class="k"><kbd>Left Alt</kbd></div><div>Hold for third eye (look, then click an option)</div></div>
-          <div class="key-row"><div class="k"><kbd>F1</kbd></div><div>Phone</div></div>
+          <div class="key-row"><div class="k"><kbd>↑</kbd></div><div>Phone</div></div>
           <div class="key-row"><div class="k"><kbd>F11</kbd></div><div>Voice range: whisper, normal, shout</div></div>
           <div class="key-row"><div class="k"><kbd>Caps Lock</kbd></div><div>Hold to talk on the radio; tap for the mouse in menus</div></div>
           <div class="key-row"><div class="k"><kbd>TAB</kbd></div><div>Weapon wheel (if your server uses Fusion's)</div></div>
@@ -273,7 +273,7 @@ nav.toc a::after { content: target-counter(attr(href), page); margin-left: auto;
         <div class="sec-head"><h2>Your HUD</h2><button class="copy" type="button">Copy for Discord</button></div>
         <ul>
           <li>On foot you see your server ID, cash, bank, job and status. In a vehicle you also get speed, gear, fuel, seatbelt, lock, street, compass and postal code, and a speed limit sign next to the minimap that turns red when you're speeding (<code>/speedlimit</code> shows the limit of the road you're on).</li>
-          <li><b>Move it:</b> <code>/hud</code> or <b>M › Misc Settings › Edit HUD Layout</b>. Drag anything where you want it, right-click to hide it, <b>Reset</b> to start over. Your layout is saved.</li>
+          <li><b>Move it:</b> <code>/hud</code> or <b>M › Misc Settings › Edit HUD Layout</b>. Drag anything where you want it, including server announcements, right-click to hide it (announcements always show), <b>Reset</b> to start over. Your layout is saved.</li>
           <li><b>Speedometer style:</b> Classic, Analog dial, Digital, Sport or Minimal in <b>M › Misc Settings › Speedometer</b> (if the server lets players choose).</li>
           <li><b>Flying:</b> in a plane or helicopter the speedometer shows your airspeed, altitude, height above the ground, climb rate and heading, plus your <b>ground speed</b> in its own section (the speed to call out when following a vehicle). A <b>terrain warning</b> (PULL UP, SINK RATE, TERRAIN AHEAD) sounds when you're about to hit something; turn it off in <b>M › Misc Settings</b>.</li>
           <li><b>Windshield HUD:</b> drive in first person (<kbd>V</kbd>) and your speed, gear, signals and warnings show low on the windshield. Turn it off in <b>M › Misc Settings</b>.</li>
@@ -306,16 +306,16 @@ nav.toc a::after { content: target-counter(attr(href), page); margin-left: auto;
         <ul>
           <li><kbd>L</kbd> locks and unlocks a car you have keys for. Give keys to a friend in <b>M › Vehicle Options</b>.</li>
           <li><b>Wear your seatbelt</b> (<kbd>B</kbd>). Without it, a hard crash throws you through the windshield, and the faster you were going, the more it hurts. You can't get out while you're buckled.</li>
-          <li><b>Garages:</b> at a garage marker press <kbd>E</kbd>: in a car to park it, on foot to take one out. Cars left out may go to the <b>impound</b> after a restart; getting them back costs a fee.</li>
-          <li><b>Fuel:</b> pull up to a pump and press <kbd>E</kbd>. Press <kbd>G</kbd> there to buy a jerry can. Electric cars charge at chargers.</li>
-          <li><b>Jerry cans</b> keep the fuel left in them. With the can in hand: <kbd>E</kbd> at a car pours it in, <kbd>E</kbd> at a pump fills it up, <kbd>G</kbd> puts it back in your inventory. It fits in a trunk too.</li>
+          <li><b>Garages:</b> at a garage marker press <kbd>E</kbd>: in a car to park it, on foot to take one out. A car parked at another of your garages can be brought over: <b>Have a vehicle brought here</b>, pay the transfer fee, and take it out once it arrives. Park a truck with its trailer hitched and both are parked; the truck comes out with the trailer hitched again. A trailer on its own parks from the garage menu (<b>Park the trailer here</b>) once unhitched. Cars you leave out (logging off, or at a restart) go back to the garage they came from; you pay a <b>return fee</b> the next time you take them out. Some servers send them to the <b>impound</b> instead, which also charges a fee.</li>
+          <li><b>Fuel:</b> pull up to a pump and press <kbd>E</kbd>. Press <kbd>Q</kbd> there to buy a jerry can. Electric cars charge at chargers.</li>
+          <li><b>Jerry cans</b> keep the fuel left in them. With the can in hand: <kbd>E</kbd> at a car pours it in, <kbd>E</kbd> at a pump fills it up, <kbd>Q</kbd> puts it back in your inventory. It fits in a trunk too.</li>
           <li><b>Weather matters:</b> rain makes the roads slippery, snow and ice more so, and deep water makes you aquaplane. The HUD says <i>Wet roads</i>, <i>Snow on roads</i> or <i>Icy roads</i>.</li>
         </ul>
       </section>
 
       <section id="phone" data-title="Phone">
         <div class="sec-head"><h2>Phone</h2><button class="copy" type="button">Copy for Discord</button></div>
-        <p><kbd>F1</kbd> opens it (or use the <b>phone</b> item). Every character has their own number.</p>
+        <p><kbd>↑</kbd> opens it (or use the <b>phone</b> item). Every character has their own number.</p>
         <div class="apps">
           <div class="app"><b>Phone</b><span>Call players; the call connects with voice</span></div>
           <div class="app"><b>Messages</b><span>Text conversations with unread counts</span></div>
@@ -336,6 +336,7 @@ nav.toc a::after { content: target-counter(attr(href), page); margin-left: auto;
           <li><kbd>F11</kbd> switches between whisper, normal and shout. A circle shows how far you carry.</li>
           <li><b>Radio:</b> <b>M › Radio</b> or <code>/radio 12</code> to join channel 12, <code>/radio 0</code> to turn it off. Hold <kbd>Caps Lock</kbd> to talk; everyone on the channel hears you anywhere on the map. Low channels are often reserved for police and EMS.</li>
           <li>Phone calls are heard clearly from anywhere.</li>
+          <li><b>Voice crackly or quiet now and then?</b> Windows may be turning game sound down as if you were on a call (some scripts use your microphone). Press <kbd>Windows</kbd> + <kbd>R</kbd>, type <code>mmsys.cpl</code>, open the <b>Communications</b> tab, choose <b>Do nothing</b> and click OK.</li>
         </ul>
       </section>
 
@@ -350,6 +351,8 @@ nav.toc a::after { content: target-counter(attr(href), page); margin-left: auto;
           <li><b>Your garage:</b> every home can have one. Park and take out your cars there; key holders can use it too, and each person only sees their own cars.</li>
           <li><b>Leaving:</b> at any exit (front door, balcony, back door) pick where you come out: any entrance of the home, or straight to its garage.</li>
           <li>Your homes appear on the spawn screen, so you can start the day at home. Log off inside and you come back outside the door.</li>
+          <li><b>Selling to another player:</b> meet a real estate agent at your door. They set the asking price and you sign the listing on your screen. When it sells, your mortgage is paid off out of the sale, the agent takes their commission and the rest goes to your bank. Empty your storage and move your cars first. <b>M › My Home</b> › your home › <b>Take it off the market</b> to stop selling.</li>
+          <li><b>Real estate agents</b> (the Real Estate job, on duty) get <b>M › Real Estate</b>: list new homes where they stand, set their garage, change prices, and see their sales. At any home's door they <b>Give a showing</b> (everyone with them goes inside together), list an owner's home, and <b>Make an offer</b> to a client standing with them, who pays from their bank or with a mortgage. Every sale pays them commission.</li>
         </ul>
       </section>
 
@@ -358,7 +361,7 @@ nav.toc a::after { content: target-counter(attr(href), page); margin-left: auto;
         <ul>
           <li><b>M › Job</b> (or <code>/duty</code>) puts you on or off duty. You're paid while on duty.</li>
           <li>The <b>job center</b> in <b>M › Job</b> lists jobs you can take yourself. Others are given by a boss.</li>
-          <li>Bosses get a <b>boss menu</b> (<b>M › Job</b>, or <kbd>G</kbd> at the duty point): hire, promote, demote, fire and manage the company's money.</li>
+          <li>Bosses get a <b>boss menu</b> (<b>M › Job</b>, or <kbd>Q</kbd> at the duty point): hire, promote, demote, fire and manage the company's money.</li>
           <li><code>/job</code> shows your job and rank.</li>
         </ul>
       </section>
@@ -393,6 +396,7 @@ nav.toc a::after { content: target-counter(attr(href), page); margin-left: auto;
           <li>No EMS around? Use the <b>hospital check-in</b> desk (<kbd>E</kbd>) for treatment, for a fee.</li>
           <li>Bleeding out usually costs a hospital bill, and some servers take items.</li>
           <li><b>Fire</b> sets you alight: molotovs, burning cars and building fires. Get clear, or jump in water to put it out.</li>
+          <li><b>Long falls</b> kill unless you land in water or open a parachute. Carrying a <b>parachute</b> (from a store) means you're wearing it: in a freefall, press <kbd>F</kbd> (GTA's Parachute Deploy key) to open it. Each jump uses one parachute.</li>
           <li><b>BZ gas and tear gas</b> blur your screen, make you cough and stop you sprinting while you're in the cloud. Get out of it, or wear a gas mask if your server has them.</li>
         </ul>
       </section>
@@ -413,6 +417,7 @@ nav.toc a::after { content: target-counter(attr(href), page); margin-left: auto;
           <li><b>Video mode</b> (<code>/videomode</code>) clears the screen for filming, with letterbox bars, color filters and slow motion.</li>
           <li><b>Free camera</b> (<code>/freecam</code>): fly the camera near your character. Save shot A and shot B and play a smooth move between them.</li>
           <li><b>Recorder</b> (<code>/record</code>): records just the game picture, without your HUD or menus. Clips appear in <b>My Clips</b> (<code>/clips</code>), where you can play, trim, add slow motion, join clips and download them. Clips have no sound.</li>
+          <li><b>Replay Editor</b> (Edit on any clip in My Clips): a full video editor, like Rockstar Editor. Join several clips with cuts, dissolves, fades or flashes. Add markers along the timeline (M); each one sets, from that moment on, slow motion or fast motion (with a ramp), a freeze frame, reverse, the framing (drag the picture to move it, scroll to zoom in, camera shake), the look (filter, brightness, contrast, saturation, vignette) and a transition. Add titles and captions with T, and letterbox bars and fades on the Project tab. Space plays and pauses, comma and period step one frame, I and O set the start and end, Ctrl+Z and Ctrl+Y undo and redo. Press <b>Export</b> to save it as a new clip. Esc twice leaves.</li>
         </ul>
       </section>
 
@@ -421,7 +426,7 @@ nav.toc a::after { content: target-counter(attr(href), page); margin-left: auto;
         <ul>
           <li><b>M › Help &amp; Reports</b>: ask for an admin, report a player, or send a question or bug report. Staff can see your location and claim your request.</li>
           <li>Quick versions: <code>/calladmin &lt;reason&gt;</code> and <code>/report &lt;message&gt;</code>.</li>
-          <li>Stuck in a menu? <kbd>Esc</kbd> closes it, <kbd>X</kbd> cancels an action.</li>
+          <li>Stuck in a menu? <kbd>Esc</kbd> closes it, <kbd>Backspace</kbd> cancels an action.</li>
         </ul>
       </section>
 

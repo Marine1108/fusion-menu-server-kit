@@ -20,12 +20,14 @@ Fusion Menu is a FiveM framework that is configured entirely in game (an admin p
 | 5 | [Items and inventory](05-items-and-inventory.md) | Item definitions, usable and consumable items, item metadata, stashes, shops, item pictures |
 | 6 | [Permissions and roles](06-permissions-and-roles.md) | Permission nodes, roles, wildcards, ACE groups, QBCore permission levels |
 | 7 | [In-game settings](07-settings.md) | Give your script its own page in F10 › Settings: every field type; how F10 › Script Configs reads your config.lua |
-| 8 | [UI](08-ui.md) | Notifications, menus and the main menu, input dialogs, confirm, progress bars, text UI, radial, context menu, HUD, streamer / video mode and recording, key bindings, third eye |
+| 8 | [UI](08-ui.md) | Notifications, menus and the main menu, input dialogs, confirm, progress bars, text UI, radial, context menu, HUD (and hiding it), streamer / video mode and recording, key bindings, third eye |
 | 9 | [Callbacks and events](09-callbacks-and-events.md) | Client↔server callbacks, every event Fusion fires, state bags, logs, key/value storage |
-| 10 | [Modules and world](10-modules-and-world.md) | Vehicles, keys and fuel, garages, voice and radio, phone and alerts, emergency (radar, BOLOs, PIT rules), hospital, jail, weather and time, postal codes, appearance, weapons, housing, Vinewood sign, anticheat |
-| 11 | [QBCore compatibility](11-qbcore-compatibility.md) | What works, what is replaced, mapped exports and events, scripts not to install |
-| 12 | [Database](12-database.md) | Tables and their columns |
+| 10 | [Modules and world](10-modules-and-world.md) | Vehicles, keys, impound and fuel, garages, voice and radio, phone and alerts, emergency (radar, BOLOs, PIT rules), hospital, jail, weather and time, speed limits, postal codes, appearance, weapons, housing, door locks, Vinewood sign, anticheat |
+| 11 | [QBCore compatibility](11-qbcore-compatibility.md) | What works, what is replaced, mapped exports and events, `GetCoreObject` caveats, porting QBCore and ESX scripts |
+| 12 | [Database](12-database.md) | Tables and their columns: core, QBCore-compatible, housing, vehicles, phone |
 | 13 | [Best practices and checklist](13-best-practices.md) | Security, performance, naming, Linux, escrow, release checklist |
+| 14 | [Prompts and vehicle storage](14-prompts-and-vehicle-storage.md) | The shared standards: one prompt at a time (`FusionPrompt.Offer` / `Busy`), the help box, gear kept in vehicles and the trunk menu, naming |
+| 15 | [Export and event reference](15-reference.md) | Every export of every Fusion resource, and the events and state bags other scripts use, on one page |
 | — | [Example resource](examples/example-courier) | A complete courier job using settings, permissions, a job, money, items, target, menus and callbacks |
 
 ## The 30-second version

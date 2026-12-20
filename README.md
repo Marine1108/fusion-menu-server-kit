@@ -191,7 +191,7 @@ Open with **F10** or `/admin`. Each tab only appears for staff with the matching
 | **Roles & Permissions** | Create roles, set allow/deny rules, manage members, add permission nodes for other scripts ([section 5](#5-roles-and-permissions)) |
 | **Settings** | One page per module, plus every location in the server. Export / Import backs up all settings |
 | **Jobs / Gangs** | Create and edit jobs and gangs: grades, paychecks, boss grades, duty behavior, whitelisting |
-| **Items** | Create and edit items: label, weight, picture, description, usable, unique, and what happens when used (hunger, thirst, health, armor, stress, animation) |
+| **Items** | Create and edit items: label, weight, picture, description, usable, unique, and what happens when used (hunger, thirst, health, armor, stress, animation). Every item can be edited, including weapons and add-on items, and a change (a new weight, for example) reaches items players already carry and items in stashes, trunks and drops right away |
 | **Vehicles** | The vehicle catalog (every vanilla and addon vehicle): names, brands, prices, class, picture, hidden, permission or job restrictions |
 | **Handling** | In-game handling editor for addon vehicles. Saves straight into the vehicle's `handling.meta` |
 | **Sirens & Carcols** | Finds siren, light-settings and modkit IDs used by more than one vehicle pack (wrong sirens, lightbars or missing mods) and gives the clashing packs free IDs, with backups and undo |
@@ -297,7 +297,7 @@ Every module has a page in **F10 › Settings**, and the first switch on it turn
 | Map Blips | Show these blips | Police and fire stations and custom map icons |
 | Anticheat | Enable anticheat | Each detection can also be set to off / log / alert / kick / ban |
 | Reports & Help | Enable reports | Player reports, admin requests and questions can each be turned off |
-| Gameplay | — | Hunger & thirst, PvP, wanted level, NPC/traffic density, HUD parts, player blips and names |
+| Gameplay | — | Hunger & thirst, PvP, wanted level, NPC/traffic density, passive AI, music radio in vehicles, HUD parts, player blips and names |
 
 **To hide a feature from some players only,** take away its permission instead (e.g. remove `player.godmode` from Player).
 
@@ -316,7 +316,7 @@ Every module has a page in **F10 › Settings**, and the first switch on it turn
 ### HUD and vehicle HUD
 
 * Players see their server ID, cash, bank, job and status (noclip, jail…). In a vehicle they get the **vehicle HUD**: speed, gear, RPM, fuel (or battery), engine warning, seatbelt, lock status, street and compass.
-* **Every player can move their own HUD:** *Menu › Misc Settings › Edit HUD Layout* or `/hud`. Drag anything (cash, bank, job, status, vehicle HUD, notifications, progress bar, prompts) where you want it, and right-click to hide or show it. **Reset** restores the defaults. Layouts are saved per player.
+* **Every player can move their own HUD:** *Menu › Misc Settings › Edit HUD Layout* or `/hud`. Drag anything (cash, bank, job, status, vehicle HUD, notifications, progress bar, prompts, announcements) where you want it, and right-click to hide or show it. Announcements (server announcements, warnings and messages from staff) can be moved but not hidden; they show at the top center unless a player moves them. **Reset** restores the defaults. Layouts are saved per player.
 * **Settings › Interface › HUD:** turn the HUD, vehicle HUD and street/compass on or off, and decide whether players may move the HUD. Speed units (MPH / KM/H) are in **Settings › Vehicles**.
 * **Speedometer styles:** *Classic card*, *Analog dial* (needle gauge with an RPM ring), *Digital (LCD)*, *Sport* (shift-light ribbon) and *Minimal*. The server picks one in **Settings › Interface › HUD › Speedometer style**; with *Players can pick their own speedometer* on, each player chooses theirs in *Menu › Misc Settings › Speedometer*.
 * **Flight instruments:** in a **plane or helicopter** the speedometer becomes a flight display, whatever style is picked: airspeed (knots) with an artificial horizon, then **ground speed** in its own section, in the server's speed unit (MPH or KM/H) and in knots, so air units can call out a pursuit's speed. Ground speed is the speed over the ground, so climbing or descending doesn't change it. Below that: altitude and height above ground (feet), climb rate, heading, landing gear (planes), fuel, engine, and the postal and street below you. Switch it off in **Settings › Interface › HUD › Flight instruments in planes and helicopters**.
@@ -367,6 +367,12 @@ Banks, garages, stores, gas stations and hospitals put their own blips on the ma
 * *Player blips on map*: staff with `admin.blips` see every player as `[id] name` (or set it to everyone, or off).
 * *Emergency services see each other on the map*: on-duty members of the jobs in *Jobs that share emergency blips* (police, sheriff, ambulance and fire by default) see each other, blue for police, red for EMS, orange for fire, with a car icon when driving.
 * Anyone can hide their own player blips with `/playerblips` (again to show them).
+
+**Passive AI** (Settings › Gameplay › World) is off by default. Turned on, GTA's own people (pedestrians, drivers, gang members, security guards, police and soldiers) carry no guns and never pick a fight with players: threatened or hit, they run away instead of fighting back. People made by scripts (jobs, missions, add-ons) and animals keep their own behavior. Turned off again, people stop treating players as friends at once, while the ones already unarmed stay unarmed until the game removes them.
+
+**Music radio in vehicles** (Settings › Gameplay › World) is on by default. Turned off, no vehicle plays the GTA music radio: the radio wheel is locked for everyone, and music from other players' and AI cars nearby goes quiet too. Sirens, horns and voice radio keep working. Turning it back on gives every radio back, off until a driver picks a station.
+
+**Overhead names** (Settings › Gameplay › Players › *Overhead names*) show `[id] name` above players within 40 m, blue while they talk: staff with `admin.names` (the default), everyone, or off. Each person can turn them off for themselves only with `/names` or **M › Misc Settings › Overhead Names**. It's saved on their PC and stays off after reconnecting.
 
 ### Loading screen
 
@@ -450,15 +456,16 @@ nobody goes through. *Ejection injuries* decides how bad it is: **seriously inju
 | Y | Next siren tone |
 | E (hold) | Air horn |
 
-Players can change all of these in **Settings › Key Bindings › FiveM**. Controller players set their own buttons
-there too: the *Fusion: ... (controller, set your button)* entries have no default.
+Players can change all of these in **Settings › Key Bindings › FiveM**. Controllers use GTA's own buttons by default
+(D-pad left lights, B siren, D-pad down tone, hold left stick click air horn); change them there too, under
+*Fusion: ... (controller, default ...)*. A button you set takes over from its first press, and `/sirenpaddefaults` goes back.
 
 > **With the Fusion Lighting add-on** (sold separately), Fusion Lighting's controller takes over the lights and
 > siren: stages, patterns, buttons, the setup editor and **F10 › Settings › Emergency Lighting**. The radar,
 > plate reader and AI pull-over below keep working. Turn ULC off while it runs, because both switch the same
 > extras (Fusion Lighting imports each pack's `ulc.lua` instead). See its own guide.
 
-With the lights or siren on, **AI traffic ahead pulls over to the right** and stops, then drives on once you have passed (Settings › Emergency Vehicles › Siren: on/off and how far ahead).
+With the lights or siren on and the vehicle moving, **AI traffic ahead pulls over to the right**: drivers brake, steer all the way to the edge of the road and stop, then drive on once you have passed. Traffic coming toward you does the same. The faster you go, the further ahead it starts (about 5 seconds ahead, up to 150 m), and never less than the distance set in Settings › Emergency Vehicles › Siren (70 m by default).
 
 **ULC (Ultimate Lighting Controls)** is included in `[standalone]`. ULC only shows its controller for vehicles whose pack it has been told about; Fusion does that for you: every started pack with a `ulc.lua` (or `data/ulc.lua`) is listed in `resources/[standalone]/ulc/config.local.fusion.lua`, and ULC is restarted when the list changes. Your own ULC `config.lua` is never touched.
 
@@ -504,7 +511,7 @@ Permissions: `emergency.siren` (everyone by default), `emergency.radar` and `eme
 
 ### Phone
 
-Players open the phone with **F1** (rebindable) or by using the **phone** item from the inventory. Every character has their own number (the same one QBCore scripts see).
+Players open the phone with **Arrow Up** (rebindable) or by using the **phone** item from the inventory. Every character has their own number (the same one QBCore scripts see).
 
 | App | What it does |
 |---|---|
@@ -531,9 +538,11 @@ Fusion has its own voice system built on FiveM's voice chat, so no pma-voice is 
 * **Calls:** phone calls are heard clearly from anywhere.
 * QBCore scripts written for pma-voice (radios, phones, MDTs) work with Fusion Voice automatically.
 
+**Voice crackly or quiet now and then:** usually Windows, not the server. When a script uses the microphone in the game's browser layer (AI conversations, voice commands, some radio consoles), Windows can treat it as a call and turn other sound down. Each player who hears it: press **Windows + R**, type `mmsys.cpl`, open the **Communications** tab, choose **Do nothing** and click OK. If everyone hears it at once, look for "server thread hitch warning" in the server console instead: a script stalling the server makes voice crackle for everyone.
+
 **Settings › Voice & Radio:** turn Fusion Voice on or off, the ranges and distances, the starting range, the HUD, Fusion's radio on or off, the radio item, the highest channel, restricted channels and their jobs, radio and call volume, the radio effect, mic clicks and the radio animation. If pma-voice is running, Fusion Voice switches itself off.
 
-**Voice without Fusion's radio:** turn off **Settings › Voice & Radio › Fusion radio**. Proximity voice and phone calls keep working; the Radio menu entry and `/radio` go away and everyone on a channel is taken off it. A radio script of your own that uses the pma-voice functions (qb-radio and the like) can still put players on channels, and Caps Lock talks on them.
+**Voice without Fusion's radio:** turn off **Settings › Voice & Radio › Fusion radio**. Proximity voice and phone calls keep working; the Radio menu entry and `/radio` go away and everyone on a channel is taken off it. A radio script of your own that uses the pma-voice functions (qb-radio and the like) can still put players on channels, and Caps Lock talks on them. A radio script with its own talk key (Sal's Kewl Dispatch) presses Fusion Voice's talk for the player after its own checks, so while it runs, Fusion's Caps Lock key stands aside and players use that script's key. Players can check what Fusion Voice is doing for them with `/voicecheck` (details in F8). If Fusion Voice restarts (an update, for example), everyone stays on their radio channel and in their call.
 
 **Using pma-voice instead of Fusion Voice:**
 1. Download pma-voice from https://github.com/AvarianKnight/pma-voice (**Code › Download ZIP**), unzip it into `resources/[standalone]` and rename the folder from `pma-voice-main` to `pma-voice`.
@@ -569,7 +578,13 @@ Changes reach every player at once, and the **police radar** reads them too: wit
 
 The nearest **postal code** shows next to the street name on the vehicle HUD and on the on-foot location line (*Menu › Misc › Show Location*), and on reports and 911 calls. Type `/postal 1234` to set a waypoint to a postal, or `/postal` to clear it.
 
-**Settings › Postal Codes:** turn it on or off, choose the postal set (*New postals*, *OCRP postals*, *Old postals*, or your own file in `fusion-core/data/postals`), show the distance, the `/postal` command, and postals on reports. **Fusion's postal map** (`fusion-postalmap`) draws the same postal set on the pause-menu map, so the map always matches the HUD and `/postal`. Turn off *Draw the postal codes on the pause map* if you prefer another postal map pack in `resources/[addons]`. For your own postal file, make its map with `tools/postal-map` (see the README there). Scripts written for *nearest-postal* (CAD/MDT systems and others) get their postal from Fusion automatically.
+**Settings › Postal Codes:** turn it on or off, choose the postal set (*New postals*, *OCRP postals*, *Old postals*, your own file in `fusion-core/data/postals`, or *The server's postal script*: the codes of whatever postal script you run, such as nearest-postal and its forks, a postal map pack or a CAD postal pack), show the distance, the `/postal` command, and postals on reports. **Fusion's postal map** (`fusion-postalmap`) draws the same postal set on the pause-menu map, so the map always matches the HUD and `/postal`. Turn off *Draw the postal codes on the pause map* if you prefer another postal map pack in `resources/[addons]`. For your own postal file, make its map with `tools/postal-map` (see the README there). Scripts written for *nearest-postal* (CAD/MDT systems and others) get their postal from Fusion automatically.
+
+### World map (GTA's missing map pieces)
+
+Parts of GTA's map are optional pieces that GTA's own scripts switch on in story mode and GTA Online. FiveM never runs those scripts, so on most FiveM servers the Zancudo River west of the Route 68 bridges is a dry bed that ends in a straight line, the river by Joshua Rd is dry, the Raton Canyon riverbed is bare gray ground, the Grapeseed farmhouse is missing, the FIB lobby and Lifeinvader lobby are empty shells and more. Fusion loads all 34 of them in the state GTA Online shows, for every player.
+
+**Settings › World Map:** turn it on or off, pick places to *leave as FiveM shows them* (for example a place a map mod replaces), and two lists of your own: *Also load these IPLs* (a map mod's optional parts, GTA Online interiors, the UFO...) and *Unload these IPLs*. Changes reach every player at once. A place another script already shows in another version is left alone, so scripts such as bob74_ipl keep their choices.
 
 ### Postal map (F10 › Postal Map)
 
@@ -637,6 +652,10 @@ the same way.
   it and its garage, **Give a key**, **Key holders** (and **Take back**) and **Sell** (refunds *Selling back refunds*
   % of the price).
 * **Spawn at home:** owned homes are listed on the spawn screen; picking one starts you inside.
+* **Owners who stopped playing:** after 30 days away (*Homes go back on the market after the owner is away*, 0 = never) a home
+  goes back on the market at its price, with no refund. Playing any character of the same player keeps all their homes. Keys
+  stop working, cars in its garage move to a public garage, a mortgage is still owed, and the owner is told when they come back.
+  Checked every 15 minutes; `housingreclaim` (staff or console) checks right away. Existing homes start counting from the update.
 * Police (*Jobs that can force entry*, on duty) get **Force entry** at locked doors; the owner is told.
 
 **Leaving:** at any exit, players choose where they come out: any of the home's entrances, or straight to its
@@ -721,7 +740,7 @@ When two vehicle packs use the same **siren**, **light settings** or **modkit** 
 
 **Running out:** below *Engine sputters below* (5% by default) the engine stumbles, more often as the tank empties, then dies at 0 and the car coasts. Electric vehicles lose power smoothly instead. Set it to 0 to switch sputtering off.
 
-**Jerry cans:** bought full at a pump (G): the can's price plus the fuel in it. With fusion-inventory running a jerry can is an inventory item in either weapon mode, and it keeps the fuel left in it, so it can go in pockets, trunks and stashes. With the can in hand: **E** at a vehicle pours it in, **E** at a pump fills it (paying for the fuel it takes), and **G** puts it away with its fuel. *A full jerry can fills this much of a tank* (25% by default, about a real 5-gallon can) sets how far one can goes.
+**Jerry cans:** bought full at a pump (Q): the can's price plus the fuel in it. With fusion-inventory running a jerry can is an inventory item in either weapon mode, and it keeps the fuel left in it, so it can go in pockets, trunks and stashes. With the can in hand: **E** at a vehicle pours it in, **E** at a pump fills it (paying for the fuel it takes), and **G** puts it away with its fuel. *A full jerry can fills this much of a tank* (25% by default, about a real 5-gallon can) sets how far one can goes.
 
 * **Refuel points (aircraft, boats and your own stations):** areas where the driver refuels **from the seat** with the engine off: stop inside one and press the interact key. Each has a type (*Aircraft*, *Boats*, *Cars*, or *Every vehicle*), a radius, an optional job and a blip (blue for aviation fuel, teal for marine fuel). It comes with aviation fuel at LSIA, Sandy Shores Airfield, McKenzie Field and the Pillbox Hill, Mission Row and Vespucci helipads, and marine fuel at the LSYMC marina.
 * **Adding or moving them, live:** **Add refuel point here** where you stand, **Here** to move one, and the same for gas station blips (**Add blip here**). Everyone sees the change straight away, no restart.
@@ -733,7 +752,7 @@ When two vehicle packs use the same **siren**, **light settings** or **modkit** 
 * **Respawn mode (freeroam):** short timer, then respawn at the nearest hospital or where you died.
 * **Downed mode (RP):** players go down, then die after a timer. EMS revive them with the revive item (first aid kit), or they respawn after bleeding out, paying a bill and optionally losing items (with a keep list). While down they can **call EMS** (G: every EMS on duty gets an alert with their location, once a minute; with nobody from the EMS jobs on duty, an **AI medic** drives over in an ambulance and revives them for the *AI medic bill*, 250 by default; turn it off or change the vehicle in **Settings › Hospital › EMS**) or **give up** (hold H for 3 seconds: they die and may respawn after *After giving up, respawn allowed after*, 30 seconds by default; turn giving up off in **Settings › Hospital › Downed mode**). Both are FiveM key bindings.
 * **Fire** (Settings › Gameplay › Fire): walking into any fire (a molotov, a burning vehicle, Fusion Fires) or sitting in a burning vehicle for 2 seconds sets the player alight. They lose 12 health a second (adjustable) until the fire goes out, 5 seconds after catching fire or at once in water. Fusion god mode, noclip and spectate are spared.
-* **Falling:** a fall longer than *Fatal fall height* (15 m by default) without an open parachute kills, even for staff (only Fusion's own god mode, noclip and spectating spare you); landing in water is survivable. High up (*Free fall starts this high above the ground*, 30 m by default), a falling player drops belly-down like a skydiver instead of flailing; without a parachute of their own they can't open one, and the landing is still fatal.
+* **Falling:** a fall longer than *Fatal fall height* (15 m by default) without an open parachute kills, even for staff (only Fusion's own god mode, noclip and spectating spare you); landing in water is survivable. High up (*Free fall starts this high above the ground*, 30 m by default), a falling player drops belly-down like a skydiver instead of flailing; without a parachute of their own they can't open one, and the landing is still fatal. **Parachutes:** a player carrying the `parachute` item (stores sell it) is wearing one: in a freefall GTA's own Parachute Deploy key (F, or left click, rebindable in GTA's settings) opens it, with a hint on screen while they fall. An opened parachute is used up, so each jump takes one item, like repacking a real one.
 * **Pillbox Hill hospital you can walk into:** GTA has its own walk-in Pillbox lobby that multiplayer normally leaves switched off (only a painted fake interior shows behind the glass). *Open GTA's own Pillbox Hill hospital interior* (on by default, **Settings › Hospital › Locations**) switches it on. It is the only Pillbox interior in GTA, and the game only has it as a story mission left it, after a truck crashed through. Fusion streams a repaired copy (`fusion-hospital/stream/v_int_40.ytyp`): the debris, rubble, litter, hanging pipes and scorch marks are gone, the rusty waiting seats, bent bench seats and tipped-over armchairs are replaced with clean ones (and the rusty plastic chairs are gone), knocked-over furniture stands upright again, a scorched door is swapped for a clean one, and clean panels in GTA's own hospital finishes cover the damage built into the building (the torn-open corridor ceiling, the broken doorways, wall ends and sunroom window posts), the sunroom's broken window panes have glass again, and the light fittings left hanging at the ward hall are gone. The front entrance gets GTA's hospital glass doors, which swing open as you walk through. It also leaves out the painted fake interior and its closed doors (whose collision blocked the entrance). The default check-in desk and respawn point are inside. If you install a Pillbox MLO, turn this off and delete `fusion-hospital/stream/v_int_40.ytyp`, `fusion_pillbox.ytyp`, `fusion_pillbox.ytd`, `v_40_lights2.ydr`, `v_hospital.ybn` and the `fusion_pb_*.ydr` files.
 * **Places that need an MLO:** a teleport or respawn to a spot with no floor outside every GTA interior puts you on the nearest sidewalk instead of dropping you through the map.
 * EMS jobs, alerts to on-duty EMS, check-in desks (cost, treatment time, disabled when enough EMS are on duty), and hospital locations.
@@ -745,12 +764,20 @@ When two vehicle packs use the same **siren**, **light settings** or **modkit** 
 
 ### Door locks
 
-Lock any door in the game: a police station, a business, a house, a gate.
+Lock any door in the game: a police station, a business, a house, a gate. Doors belong to buildings, and the people allowed in a building just walk in.
 
-* **Adding doors:** staff open **Menu › Door Locks**, look at a door and press *Add the door you are looking at*, then give it a name. For double doors, *Add a double door* asks for each half in turn. A new door starts locked.
-* **Who may use it** is set per door in **Settings › Door Locks › Doors**: any number of jobs (only while on duty, unless you turn that off), a key item that opens it, or both. Staff with `doorlock.all` open every door; `doorlock.manage` (admins by default) adds and removes them.
-* **Each door** also has *Locked after a server restart*, *Lock again by itself after* (seconds, for doors that should never stay open) and its reach. The position and model are filled in when you add it; you can type them too (a model name or hash).
-* **Using a door:** near a door you may use, the prompt shows its name and whether it's locked; the interact key (E, a FiveM key binding) locks or unlocks it with a key-card swipe. Everyone sees the change at once, and a locked door can't be opened by anyone.
+* **Buildings:** in **Settings › Door Locks › Buildings**, give each building a name and the jobs allowed in it (`police`, `police:2` for grade 2 and up, `gang:ballas` for a gang), the lowest grade, and whether they must be on duty.
+* **Badge entry:** someone allowed in walks up to a locked door of their building and it unlocks for them, with a short badge beep, no key to press. It locks again a few seconds after they're through (*Hold open for*, 4 s by default). A person they're escorting (cuffed and held, or carried) gets through with them. Turn it off for the whole server under *Badge entry*, or for one building.
+* **Restricted doors:** jail cells and rooms staff want kept shut open by walking up only for the jobs set on that door (a cell for officers grade 2 and up, the armory for sergeants), never the whole building. A door made restricted takes its building's jobs as its own; narrow them down in **Settings › Door Locks › Doors**. Imported doors named cell, jail, holding, armory, evidence, vault, lockup or interrogation come in restricted, and so did existing doors with those names once, when this update first started.
+* **A door's own jobs:** a door can have its own jobs (a supervisor's office, the armory). They replace the building's jobs for that door.
+* **Walk up or press the key:** each door's *How it unlocks* is *Walk up* (the default) or *Press the key*, for doors that stay shut until someone means to open them: then the people allowed through lock and unlock it with the interact key. Nobody allowed through a walk-up door has anything to press.
+* **Key items:** a door can have a key item. Anyone carrying it goes through as the door's jobs do.
+* **Adding doors:** staff open **Menu › Door Locks**, look at a door and press *Add the door you are looking at*, *Add a double door* (each half in turn) or *Add a restricted door* (jail cell, staff-only room), then name it, pick its building and how it unlocks. Under *Doors nearby*, pick a door to rename it, move it to another building, change how it unlocks, make it restricted or remove it. A new door starts locked.
+* **Auto-lock:** a door someone unlocks by hand locks again by itself after *Doors unlocked by hand lock again by themselves after* (10 seconds by default, 0 = never). A door can have its own time, or *Stays unlocked until someone locks it* (a shop during opening hours).
+* **Each door** also has *Locked after a server restart*, its own auto-lock time and its reach. The position and model are filled in when you add it; you can type them too (a model name or hash).
+* **Using a door by hand:** near a *Press the key* door you may unlock (or any door, for staff and key holders), the prompt shows its name and whether it's locked; the interact key (E, a FiveM key binding) locks or unlocks it with a key-card swipe. Everyone sees the change at once, and a locked door can't be opened by anyone. Staff with `doorlock.all` unlock any door by hand (they walk in only through their job); `doorlock.manage` (admins by default) adds and removes doors.
+* **Bringing doors from another script:** **Menu › Door Locks › Bring in doors from your old door lock script** (or `doorimport` in the server console) reads the doors set up in ox_doorlock, qb-doorlock, esx_doorlock or nui_doorlock, and in any other door lock script (doors_creator, cd_doorlock, tgiann-doorlock, rcore_doorlock...) through its doors export while it runs, its door files, its door table, or a JSON export of its doors put in the resource's `import/` folder, groups them into buildings by job and keeps cells restricted. Doors already brought in are never added twice, even after you remove one. Stop the old script once its doors are in.
+* **Console:** `doorlist [building]` lists the doors; `doorjobs <building> | <jobs>` sets a building's jobs.
 * **Other scripts:** `exports['fusion-doorlock']:SetDoorState(nameOrId, locked)` and `GetDoorState(nameOrId)`; the server event `fusion:doorlock:changed (id, locked)` fires on every change.
 
 ### Weather and time
@@ -908,10 +935,10 @@ Fusion provides the full QBCore API. The `[compat]` folder from the free server 
 * `exports['qb-core']:GetCoreObject()`, `QBCore.Functions.*`, the player object (`Player.Functions.AddMoney`, `SetJob`, `AddItem`…), callbacks, commands, usable items, and `QBCore.Shared` items, jobs, gangs, vehicles and weapons.
 * The standard `QBCore:*` events (player loaded/unloaded, job and duty updates, notifications…).
 * QBCore's database tables: `players`, `player_vehicles`, `playerskins`, `player_outfits`, `bans`, `management_funds`, `inventories`.
-* Exports from `qb-inventory`, `qb-target`, `qb-menu`, `qb-input`, `progressbar`, `qb-weathersync`, `qb-vehiclekeys`, `qb-management`, `qb-banking`, `LegacyFuel` / `cdn-fuel` / `ps-fuel`, and the common `hospital:*` and `prison:*` events.
+* Exports from `qb-inventory`, `qb-target`, `ox_target`, `qb-menu`, `qb-input`, `progressbar`, `qb-weathersync`, `qb-vehiclekeys`, `qb-management`, `qb-banking`, `LegacyFuel` / `cdn-fuel` / `ps-fuel`, and the common `hospital:*` and `prison:*` events.
 
 **Do not install these. Fusion already does their job, and installing them causes conflicts:**
-`qb-core`, `qb-inventory`, `qb-target`, `qb-menu`, `qb-input`, `progressbar`, `qb-multicharacter`, `qb-spawn`, `qb-apartments` (spawn part), `qb-garages`, `qb-shops`, `qb-clothing`, `illenium-appearance`, `qb-vehiclekeys`, `qb-weathersync`, `qb-ambulancejob`, `qb-prison`, `qb-management`, `qb-banking`, `LegacyFuel`, `qb-hud` (money/fuel shown by Fusion).
+`qb-core`, `qb-inventory`, `qb-target`, `ox_target`, `qb-menu`, `qb-input`, `progressbar`, `qb-multicharacter`, `qb-spawn`, `qb-apartments` (spawn part), `qb-garages`, `qb-shops`, `qb-clothing`, `illenium-appearance`, `qb-vehiclekeys`, `qb-weathersync`, `qb-ambulancejob`, `qb-prison`, `qb-management`, `qb-banking`, `LegacyFuel`, `qb-hud` (money/fuel shown by Fusion).
 
 **Good to know:**
 
@@ -976,14 +1003,14 @@ Every key below is a FiveM key binding: each player can change it in *GTA Settin
 | **I** | Inventory | Everyone |
 | **1 – 5** | Use hotbar slot 1–5 | Everyone |
 | **E** | Interact: stores, garages, impounds, pumps, stashes, banks / ATMs, duty points, clothing stores, hospital check-in, respawn | Everyone |
-| **G** | Second interaction: boss menu at a duty point, buy a jerry can | Everyone |
-| **X** | Cancel the current action / progress bar | Everyone |
+| **Q** | Second interaction: boss menu at a duty point, buy a jerry can | Everyone |
+| **Backspace** | Cancel the current action / progress bar | Everyone |
 | **L** | Lock / unlock vehicle | Everyone |
 | **B** | Seatbelt | Everyone |
 | **Left Alt** (hold) | Third eye / target | Everyone |
 | **Left mouse** | Pick the third-eye option you are looking at | Everyone |
 | **Caps Lock** | Mouse cursor in the menu | Everyone |
-| **F1** | Phone | Everyone |
+| **Arrow Up** | Phone | Everyone |
 | **↑ ↓ ← →**, **Enter**, **Backspace** | Menu: move, change value, select, back | Everyone |
 | **A / D** (hold) | Turn your character in the appearance editor | Everyone |
 | **TAB** | Fusion weapon wheel (when *Replace GTA's weapon wheel* is on) | Everyone |
@@ -1001,7 +1028,7 @@ Every key below is a FiveM key binding: each player can change it in *GTA Settin
 | **Backspace** | Stop spectating | Staff |
 | **Delete** | Delete the entity under the entity laser. A prop of GTA's map stays deleted for everyone, also after restarts (`/restoreprops` brings them all back); a prop built with the Interior Builder is deleted from its place. Props built into GTA's interiors can't be hidden this way | Staff |
 | **E / Q**, **Left Shift / Left Ctrl**, mouse wheel, **Z / C**, **X**, **Backspace** | Free camera: up / down, faster / slower, zoom, tilt, level, leave | Players with `media.freecam` |
-| Controller: your own buttons (*Fusion: ... (controller, set your button)*, no default) | Emergency lights / siren / next tone / air horn | Per job / permission |
+| Controller: **D-pad left**, **B**, **D-pad down**, hold **left stick click** (change them under *Fusion: ... (controller, default ...)*; a button you set takes over from its first press, `/sirenpaddefaults` goes back) | Emergency lights / siren / next tone / air horn | Per job / permission |
 
 Fusion add-ons work the same way: the **Fusion Interior Builder**'s build-mode keys are listed as *Fusion Builder: ...*.
 

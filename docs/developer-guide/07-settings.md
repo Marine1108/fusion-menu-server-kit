@@ -23,7 +23,7 @@ Fusion.Settings.Register('courier', {
 
 The **module name** (`'courier'`) is how you read values. Pick something unique to your script.
 
-Register at the top level of a server file. Changing `fields` in an update is fine: new fields get their defaults, removed ones are ignored.
+Register at the top level of a server file. Changing `fields` in an update is fine: new fields get their defaults, removed ones are ignored. While your resource is stopped its page is hidden; the saved values stay.
 
 ## Reading values (server and client)
 
@@ -37,33 +37,35 @@ Fusion.Settings.OnChange('courier', function(key, value)
 end)
 ```
 
-Read values when you use them (they can change any time) rather than copying them once at start. `private = true` fields (API keys, webhooks) are **never sent to clients**: `Get` on the client returns `nil` for them.
+Read values when you use them (they can change any time) rather than copying them once at start. Treat the returned table as read-only: the library keeps it as its cache. `OnChange` also runs with `nil, nil` when the whole page is replaced: reset to defaults, fusion-core finished loading the saved values (server), or the page arrived again (client). `private = true` fields (API keys, webhooks) are **never sent to clients**: `Get` on the client returns `nil` for them.
 
-On the client, settings arrive just after the player connects; `Get` returns `nil` before that. Wait with `while not Fusion.Settings.Get('courier') do Wait(250) end` if you read them at resource start.
+On the client, settings arrive just after the player connects; `Get` returns `nil` before that. Call `Fusion.Ready()` (or wait with `while not Fusion.Settings.Get('courier') do Wait(250) end`) if you read them at resource start.
 
-Without the library: `exports['fusion-core']:GetSettings(module)`, `GetSetting(module, key)`, `SetSetting(module, key, value)` (server). Server event on every change: `fusion:settings:changed` (`module, key, value`).
+Without the library: `exports['fusion-core']:GetSettings(module)`, `GetSetting(module, key)` (server and client), `SetSetting(module, key, value)` (server: checks the value against the field and returns `true, savedValue` or `false, error`). Events on every change: `fusion:settings:changed` (`module, key, value`, server and client; private fields only on the server) and `fusion:settings:reset` (`module`, server).
 
 ## Field reference
 
-Every field has `key`, `type`, `label`, and optionally `description` (help text), `default`, `section` (groups fields under a heading) and `private`.
+Every field has `key`, `type`, `label`, and optionally `description` (help text), `default`, `section` (groups fields under a heading) and `private` (kept off clients; a `text` field shows as a password box).
 
 | Type | Value | Extra options |
 |---|---|---|
 | `toggle` | `true` / `false` | |
-| `number` | number | `min`, `max` |
+| `number` | number | `min`, `max`, `step`, `integer = true` (whole numbers) |
 | `slider` | number | `min`, `max`, `step` |
-| `text` | string | `multiline = true` for a text box |
-| `select` | one value | `options = { { value = 'a', label = 'A' }, … }` **or** `source` |
+| `text` | string | `multiline = true` for a text box, `placeholder`, `maxLength` (default 8000) |
+| `select` | one value | `options = { { value = 'a', label = 'A' }, … }` **or** `source`; `allowEmpty = true` adds "none" (`''`) |
 | `multiselect` | list of values | `options` or `source` |
 | `color` | `'#rrggbb'` | |
 | `list` | list of strings | (owners add and remove entries) |
 | `vector3` | `{ x, y, z }` | the editor has a **Use my position** button |
 | `vector4` | `{ x, y, z, w }` | position plus heading |
-| `collection` | list of objects | `fields = { … }` (sub-fields, any type above), `labelField = 'name'` (which sub-field titles each entry) |
-| `image` | URL or file name | |
+| `collection` | list of objects | `fields = { … }` (sub-fields, any type above), `labelField = 'name'` (which sub-field titles each entry), `addLabel` (text on the Add button), `search = true` and `searchLabel` (a search box above long lists) |
+| `image` | URL, file name, or a picture uploaded in the editor (up to about 300 KB) | `placeholder` |
 | `json` | any table | raw JSON editor, for advanced data |
 
-`source` fills a `select` / `multiselect` from live data: `'jobs'`, `'gangs'`, `'items'`, `'roles'`, `'weapons'`, `'vehicles'` or `'moneyTypes'`.
+`source` fills a `select` / `multiselect` from live data: `'jobs'`, `'gangs'`, `'items'`, `'roles'`, `'weapons'`, `'vehicles'`, `'moneyTypes'`, `'vehicleClasses'`, `'storeCatalogs'` (Settings › Stores catalogs) or `'vehicleGear'` (gear declared with `FusionPrompt.Gear`).
+
+Numbers outside `min` / `max` are clamped. Any table with numeric `x` and `y` is kept with decimal coordinates, so you can pass it to natives directly.
 
 ### Collections
 
@@ -85,7 +87,7 @@ Coordinates come back as plain tables; turn them into vectors when you use them:
 
 ## Icons
 
-Use one of Fusion's icon names for `icon`: `package`, `car`, `user`, `users`, `wallet`, `map`, `map-pin`, `shield`, `star`, `briefcase`, `cog`, `alert`, `flag`, `key`, `layers`, `crosshair`, `fuel`, `store`, `shirt`, `phone`, `cloud`, `wrench`, `scroll`, `info`, `home`, `zap`, `search`, `trash`, `plus`, `save`, `refresh`. Unknown names show a default icon.
+Use one of Fusion's icon names for `icon` (menus use the same set): `user`, `users`, `user-plus`, `briefcase`, `sliders`, `shield`, `repeat`, `car`, `crosshair`, `shirt`, `store`, `fuel`, `cross`, `lock`, `cloud`, `phone`, `map`, `map-pin`, `heart`, `film`, `dollar`, `message`, `crown`, `send`, `search`, `check`, `server`, `palette`, `gamepad`, `scroll`, `wallet`, `wrench`, `box`, `cog`, `power`, `trash`, `plus`, `edit`, `save`, `refresh`, `eye`, `ban`, `alert`, `info`, `star`, `key`, `home`, `play`, `pause`, `clock`, `gauge`, `package`, `layers`, `log-out`, `log-in`, `zap`, `download`, `upload`, `copy`, `image`, `hand`, `sun`, `flag`, plus arrows and chevrons. Unknown names show the `info` icon.
 
 ## Your config file in F10 › Script Configs
 
@@ -123,7 +125,7 @@ and your script configures itself:
 
 ## Letting owners replace your script
 
-If your script replaces a Fusion module (your own phone, inventory…), tell owners to turn Fusion's version off in **F10 › Settings › Modules**. Check from code with `exports['fusion-core']:IsModuleEnabled('fusion-phone')`.
+If your script replaces a Fusion module (your own phone, inventory…), tell owners to turn Fusion's version off in **F10 › Settings › Modules**: the module is then stopped. Check from server code with `exports['fusion-core']:IsModuleEnabled('fusion-phone')`, and on the client with `GetResourceState('fusion-phone') == 'started'`.
 
 Fusion starts any `fusion-*` module in `resources/[fusion]` that server.cfg doesn't start (Settings › Server ›
 Resources), and adds its `ensure` line to server.cfg where the server allows a resource to edit that file (most

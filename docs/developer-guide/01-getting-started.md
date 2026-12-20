@@ -31,7 +31,9 @@ If you also support plain QBCore, use the QBCore API for the shared parts and ad
 | Side | Wait for | How |
 |---|---|---|
 | Server | fusion-core finished loading settings, permissions and data | `Fusion.Ready()` (blocks until ready) or the `fusion:server:ready` event |
-| Client | the player picked a character and spawned | `Fusion.IsLoaded()`, or the `fusion:client:playerLoaded` / `QBCore:Client:OnPlayerLoaded` event |
+| Client | fusion-core's client has its settings and registries | `Fusion.Ready()` (blocks until ready) or the `fusion:client:ready` event |
+| Client | the player picked a character | `Fusion.IsLoaded()`, or the `fusion:client:playerLoaded` event (before the spawn) |
+| Client | the character is in the world, with control | the `fusion:client:spawned` or `QBCore:Client:OnPlayerLoaded` event |
 
 ```lua
 -- server
@@ -61,11 +63,18 @@ Register permission nodes and settings pages at the top of your server file (not
 | Callbacks | `Fusion.Callback.Register` | `Fusion.Callback.Await`, `Fusion.Callback.Trigger` |
 | Settings | `Fusion.Settings.Register`, `Get`, `Enabled`, `OnChange` | `Fusion.Settings.Get`, `Enabled`, `OnChange` |
 | Permissions | `Fusion.Perms.Register`, `Fusion.Perms.Has(src, node)` | `Fusion.Perms.Has(node)` |
-| UI | `Fusion.Notify(src, ...)` | `Fusion.Notify`, `Fusion.Menu.*`, `Fusion.Input`, `Fusion.Confirm`, `Fusion.Progress`, `Fusion.TextUI`, `Fusion.Radial`, `Fusion.SetHud`, `Fusion.Key.*` |
+| UI | `Fusion.Notify(src, ...)` | `Fusion.Notify`, `Fusion.Menu.*` (incl. `AddRootEntry`), `Fusion.Input`, `Fusion.Confirm`, `Fusion.Progress`, `Fusion.TextUI.Show` / `Hide`, `Fusion.Radial`, `Fusion.SetHud`, `Fusion.Key.Pressed` / `Held` / `Label` |
 | Other | `Fusion.Log`, `Fusion.KV(owner)`, `Fusion.ProvideExport` | `Fusion.ProvideExport` |
 | Info | `Fusion.Resource` (your resource name), `Fusion.IsServer` | same |
 
-Every function is documented in the chapter for its area. Anything also has a plain export on `fusion-core` (`exports['fusion-core']:AddMoney(...)`), so you can call Fusion from scripts that don't load the library, or from JavaScript or C#.
+Every function is documented in the chapter for its area, and [chapter 15](15-reference.md) lists every export on one page. Almost everything also has a plain export on `fusion-core` (`exports['fusion-core']:AddMoney(...)`), so you can call Fusion from scripts that don't load the library, or from JavaScript or C#. Menus and callbacks need the library: they run partly inside your resource.
+
+### What the library does for you
+
+* **Questions keep working while fusion-core restarts.** Calls that only read (`Settings.Get`, `Perms.Has`, `GetPlayerData`, `GetMoney`, `HasItem`, `Key.*`, `Menu.IsOpen`) return a default (`nil`, `false`, `0`, `'?'`) while fusion-core is stopped or updating, instead of throwing an error that would stop your script. Actions (`AddMoney`, `RemoveMoney`, `AddItem`, `RemoveItem`, `Input`, `Progress`, `KV`...) still raise an error then, so you never think something happened when it didn't.
+* **Client answers are cached.** `Fusion.GetPlayerData()` and `Fusion.IsLoaded()` keep their answer for up to one second and refresh at once on `fusion:client:playerLoaded`, `playerDataUpdated`, `inventoryUpdated` and `playerUnloaded`. `Fusion.Perms.Has(node)` keeps each answer for one second and forgets them all when permissions change. Calling them every frame is cheap; calling the raw exports every frame is not ([chapter 13](13-best-practices.md#performance)).
+* **Permission nodes come back** by themselves after fusion-core restarts (an update), because the library remembers what you registered.
+* `Fusion.AddMoney` / `RemoveMoney` use your resource name as the reason when you give none.
 
 ## Your first script
 
@@ -115,6 +124,7 @@ script, or by copying the new folders over the old ones (README › *Backups and
 * Your resources in `[qb]`, `[addons]` and `[standalone]` are never touched by a Fusion update.
 * Settings you register keep their saved values across updates; new fields in your schema appear with their defaults.
 * After an update, check the build number in the console (`Fusion Menu v… build …`) and re-run your script's
-  checks. `exports['fusion-core']:IsModuleEnabled(name)` tells you whether a module you rely on is running.
+  checks. On the server, `exports['fusion-core']:IsModuleEnabled(name)` tells you whether a module you rely on is running
+  (on the client, use `GetResourceState(name) == 'started'`: a module that is turned off is stopped).
 * New Fusion modules start by themselves after an update. A resource of yours that must start before Fusion still
   needs its own `ensure` line above `ensure fusion-core` in server.cfg.

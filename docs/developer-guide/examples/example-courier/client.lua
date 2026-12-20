@@ -129,15 +129,18 @@ CreateThread(function()
         if #stops > 0 then
             local pos = GetEntityCoords(PlayerPedId())
             local drops = S().dropoffs or {}
-            local here
+            local here, hereD
             for _, index in ipairs(stops) do
                 local d = drops[index]
                 if d then
                     local dist = #(pos - vec(d.coords or {}))
                     if dist < 50.0 then sleep = 0 end
-                    if dist < 3.0 then here = index end
+                    if dist < 3.0 and (not hereD or dist < hereD) then here, hereD = index, dist end
                 end
             end
+            -- one prompt at a time: show ours only when no nearer prompt (or busy script) has the player
+            if here and not FusionPrompt.Offer(hereD) then here = nil end
+            if not hereD then FusionPrompt.Offer(nil) end
             if here then
                 if not shown then
                     Fusion.TextUI.Show(('[%s] Deliver parcel'):format(Fusion.Key.Label('interact')))
@@ -152,9 +155,12 @@ CreateThread(function()
                 Fusion.TextUI.Hide()
                 shown = false
             end
-        elseif shown then
-            Fusion.TextUI.Hide()
-            shown = false
+        else
+            FusionPrompt.Offer(nil)
+            if shown then
+                Fusion.TextUI.Hide()
+                shown = false
+            end
         end
         Wait(sleep)
     end

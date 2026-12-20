@@ -21,15 +21,38 @@
 * Give every money change a clear `reason`.
 * Use Fusion's UI (notifications, menus, progress, input, third eye) so your script matches the server's theme and the player's key bindings.
 * Build prompts with `Fusion.Key.Label('interact')`, never a hard-coded "E".
-* Check `IsModuleEnabled` before relying on an optional module (phone, voice, target…).
+* Follow the shared standards: show walk-up prompts only when `FusionPrompt.Offer` allows it, call `FusionPrompt.Busy` while the player is busy with your script, and keep gear in vehicles through vehicle storage ([chapter 14](14-prompts-and-vehicle-storage.md)).
+* Check that an optional module runs before relying on it (`IsModuleEnabled` on the server, `GetResourceState` on the client).
 * Clean up on `fusion:client:playerUnloaded` (character switch) as well as `onResourceStop`.
 
 ## Performance
 
-* No `while true do Wait(0)` loops that run all the time. Wait longer when the player is far away (`Wait(1000)` beyond 50 m, `Wait(0)` only when close), or use the third eye / zones.
-* Read settings when you need them; they're cached locally, so `Fusion.Settings.Get` is cheap.
+Test on a busy server, not an empty one: what costs nothing with five players and ten doors can drop frames or time
+players out with two hundred players and a thousand doors.
+
+* **No idle per-frame loops.** No `while true do Wait(0)` while your feature isn't in use. Sleep 250–1000 ms when
+  idle or far away, and run every frame only while something is active and near (or use the third eye / zones).
+* **No exports every frame.** Each cross-resource export call copies its whole result (all of `PlayerData`, a whole
+  registry). Use the library, which caches: `Fusion.GetPlayerData()`, `Fusion.IsLoaded()` and `Fusion.Perms.Has()`
+  on the client keep their answer for a second, and `Fusion.Settings.Get` is cached until a setting changes. Turn
+  settings lists into lookup sets once, and rebuild them in `Fusion.Settings.OnChange`.
+* **`GetCoreObject` once**, at the top of the file ([chapter 11](11-qbcore-compatibility.md#getcoreobject-call-it-once)).
+* **Distance first.** Check distance (or a model hash set) before you read a state bag or call an export. Keep
+  `GetGamePool` results for 250–500 ms instead of calling it every frame, and never run synchronous raycasts in a loop
+  over many entities.
+* **State bag handlers, not polling.** Never read `GlobalState.x` every frame or per entity: keep a copy updated with
+  `AddStateBagChangeHandler(key, 'global', function(_, _, value) … end)`. Prefer change handlers to polling every
+  player or vehicle.
+* **Keep `GlobalState` small.** Every `GlobalState` key goes to every joining player at once, even one set with
+  replication off. A big list there (hundreds of doors, homes or places) can time joining players out on a large
+  server. Put a version number in `GlobalState` and let clients fetch the list, or send big data with
+  `TriggerLatentClientEvent`.
+* **Joining players.** Send per-player data only after that player's client asks for it (a server event your client
+  triggers once it's loaded), never from a loop over `GetPlayers()`: that includes players still on the loading
+  screen.
+* **Server.** Don't resend unchanged data on a timer. When many players get the same data, build it once.
+* **NUI.** Send a message only when something changed, and update the page in place.
 * Cache `Fusion.KV` and database reads; don't query per frame or per player per second.
-* Use state bags for data every client needs instead of broadcasting events in a loop.
 
 ## Naming
 
@@ -72,7 +95,9 @@ Owners install third-party scripts in `resources/[addons]` (or `[qb]` for QBCore
 - [ ] Items and jobs added only when missing; pictures included and lowercase
 - [ ] Money changes have reasons; purchases take money before handing out goods
 - [ ] Works with the economy turned off
-- [ ] No permanent `Wait(0)` loops; resmon below 0.05 ms idle
+- [ ] No permanent `Wait(0)` loops; no exports, `GetCoreObject` or `GlobalState` reads every frame; resmon below 0.05 ms idle
+- [ ] Prompts go through `FusionPrompt.Offer`, busy states through `FusionPrompt.Busy`
+- [ ] Large data reaches players on request, not in `GlobalState` or a sweep over every player
 - [ ] Cleans up on resource stop and character switch
 - [ ] Tested on Linux (or at least: all file names lowercase and matching)
 - [ ] No resource name or global names starting with `fusion`
