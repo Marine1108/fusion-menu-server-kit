@@ -118,6 +118,11 @@ $promptsMaster = Join-Path $Root 'tools\addon-prompts\fusion-prompts.lua'
 if ((Test-Path -LiteralPath $promptsMaster) -and (((Get-Content -Raw -LiteralPath (Join-Path $src 'fxmanifest.lua')) -match 'shared/fusion-prompts\.lua') -or (Test-Path -LiteralPath (Join-Path $src 'shared\fusion-prompts.lua')))) {
     Copy-Item -LiteralPath $promptsMaster -Destination (Join-Path $src 'shared\fusion-prompts.lua') -Force
 }
+# the shared trailer light sync (Fusion Aerial, Trailers, Lighting: the newest copy in a game runs): always the master copy
+$trailerLightsMaster = Join-Path $Root 'tools\trailer-lights\fusion-trailer-lights.lua'
+if ((Test-Path -LiteralPath $trailerLightsMaster) -and ((Get-Content -Raw -LiteralPath (Join-Path $src 'fxmanifest.lua')) -match 'shared/fusion-trailer-lights\.lua')) {
+    Copy-Item -LiteralPath $trailerLightsMaster -Destination (Join-Path $src 'shared\fusion-trailer-lights.lua') -Force
+}
 # the recorder, My Clips, the editor and Export to PC (Fusion Video): the same masters as Fusion Menu's recorder
 $videoMaster = Join-Path $Root 'tools\video-recorder'
 if ((Test-Path -LiteralPath $videoMaster) -and (Test-Path -LiteralPath (Join-Path $src 'server\clip-link.js'))) {
